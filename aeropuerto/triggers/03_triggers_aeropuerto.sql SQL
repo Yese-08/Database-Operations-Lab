@@ -1,0 +1,4 @@
+CREATE TRIGGER trg_validar_disponibilidad_hangar
+BEFORE INSERT OR UPDATE OF hangar_id, fecha_entrada, fecha_salida ON inspecciones_hangar
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_disponibilidad_hangar();
