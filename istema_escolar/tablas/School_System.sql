@@ -56,13 +56,23 @@ CREATE TABLE asignatura (
   CONSTRAINT uq_asignatura_curso_nombre UNIQUE (curso_id, nombre)
 );
 
+-- Ítems de evaluación de cada asignatura (ej: quiz1, quiz2, taller1, taller2, proyecto)
+CREATE TABLE evaluacion_asignatura (
+  id BIGSERIAL PRIMARY KEY,
+  asignatura_id BIGINT NOT NULL REFERENCES asignatura(id) ON UPDATE CASCADE ON DELETE CASCADE,
+  periodo VARCHAR(60) NOT NULL,
+  nombre VARCHAR(80) NOT NULL,
+  porcentaje NUMERIC(5,2) NOT NULL CHECK (porcentaje > 0 AND porcentaje <= 100),
+  CONSTRAINT uq_evaluacion_asignatura_periodo_nombre UNIQUE (asignatura_id, periodo, nombre)
+);
+
+-- Calificación del estudiante en cada evaluación
 CREATE TABLE nota (
   id BIGSERIAL PRIMARY KEY,
   estudiante_id BIGINT NOT NULL REFERENCES estudiante(id) ON UPDATE CASCADE ON DELETE CASCADE,
-  asignatura_id BIGINT NOT NULL REFERENCES asignatura(id) ON UPDATE CASCADE ON DELETE CASCADE,
-  periodo VARCHAR(60) NOT NULL,
+  evaluacion_id BIGINT NOT NULL REFERENCES evaluacion_asignatura(id) ON UPDATE CASCADE ON DELETE CASCADE,
   calificacion NUMERIC(4,2) NOT NULL CHECK (calificacion >= 0 AND calificacion <= 5.00),
-  CONSTRAINT uq_nota_estudiante_asignatura_periodo UNIQUE (estudiante_id, asignatura_id, periodo)
+  CONSTRAINT uq_nota_estudiante_evaluacion UNIQUE (estudiante_id, evaluacion_id)
 );
 
 CREATE TABLE usuario (
@@ -83,5 +93,6 @@ CREATE TABLE usuario (
 CREATE INDEX idx_estudiante_curso ON estudiante(curso_id);
 CREATE INDEX idx_asignatura_curso ON asignatura(curso_id);
 CREATE INDEX idx_asignatura_profesor ON asignatura(profesor_id);
+CREATE INDEX idx_evaluacion_asignatura_periodo ON evaluacion_asignatura(asignatura_id, periodo);
 CREATE INDEX idx_nota_estudiante ON nota(estudiante_id);
-CREATE INDEX idx_nota_asignatura ON nota(asignatura_id);
+CREATE INDEX idx_nota_evaluacion ON nota(evaluacion_id);
