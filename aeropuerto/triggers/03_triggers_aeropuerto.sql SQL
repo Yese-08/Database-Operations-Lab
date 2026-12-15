@@ -1,0 +1,14 @@
+CREATE TRIGGER trg_validar_disponibilidad_hangar
+BEFORE INSERT OR UPDATE OF hangar_id, fecha_entrada, fecha_salida ON inspecciones_hangar
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_disponibilidad_hangar();
+
+CREATE TRIGGER trg_validar_vuelo_avion_hangar
+BEFORE INSERT OR UPDATE OF avion_id, fecha_salida, fecha_llegada ON vuelos
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_vuelo_avion_hangar();
+
+CREATE TRIGGER trg_validar_asiento_vuelo
+BEFORE INSERT OR UPDATE OF vuelo_id, codigo_asiento, estado_reserva ON reservas_vuelo
+FOR EACH ROW
+EXECUTE FUNCTION fn_validar_asiento_vuelo();

@@ -1,42 +1,37 @@
 # Enterprise Database Operations & Reliability Engineering
 
-Arquitectura, gobernanza, afinamiento de rendimiento (*Query Tuning*) y continuidad operativa para entornos de bases de datos empresariales en **PostgreSQL**, **MySQL** y **SQL Server**.
+Arquitectura relacional y dimensional, gobernanza de datos y automatización transaccional en **PostgreSQL**, orientadas a roles de **DBA Junior**, **Backend** y **Data Engineering**.
 
-Este repositorio centraliza soluciones de producción diseñadas para garantizar la integridad transaccional, automatizar el saneamiento de datos críticos y asegurar la disponibilidad del servicio bajo acuerdos de nivel de servicio (SLA).
+Este repositorio reúne modelos de datos normalizados y analíticos, reglas de integridad en `PL/pgSQL` y pipelines de saneamiento y conciliación diseñados para proteger la consistencia de la información antes y durante su operación.
 
 ---
 
-## Portafolio de Soluciones en Producción
+## Módulos del Repositorio
 
-| Módulo | Área Operativa | Stack Tecnológico | Impacto Técnico y de Negocio |
+| Módulo | Enfoque | Stack Tecnológico | Capacidades Implementadas |
 | :--- | :--- | :--- | :--- |
-| **[`data-governance-etl/`](./data-governance-etl)** | Gobernanza y Calidad de Datos | `PostgreSQL` `Python` `Pandas` `SQL` | Detección automatizada de anomalías, eliminación de duplicados y conciliación financiera previo a la carga en producción. |
-| **[`core-db-architecture-tuning/`](./core-db-architecture-tuning)** | Arquitectura y Rendimiento | `PostgreSQL` `PL/pgSQL` `Indexing` | Modelado transaccional (3FN), trazabilidad mediante *Triggers* de auditoría y reducción de latencia mediante análisis de planes de ejecución (`EXPLAIN ANALYZE`). |
-| **[`disaster-recovery-monitoring/`](./disaster-recovery-monitoring)** | Continuidad de Negocio (DRP) | `PowerShell` `Bash` `SQL` `pg_dump` | Automatización de respaldos con políticas de retención, diagnóstico de bloqueos (*deadlocks*) y protocolos de restauración ante fallos. |
+| **[`gobernanza_facturacion/`](./gobernanza_facturacion)** | Gobernanza y Calidad de Datos | `PostgreSQL` `PL/pgSQL` `Python` `Pandas` | Carga en *staging*, aislamiento de errores (*quarantine* + `JSONB`), deduplicación con funciones de ventana (`ROW_NUMBER`) e idempotencia. |
+| **[`retail_core/`](./retail_core)** | Operación Transaccional (`OLTP`) | `PostgreSQL` `PL/pgSQL` `Triggers` `Views` | Control de inventario con bloqueo de fila (`FOR UPDATE`), validación de stock, ajuste ante cambios de detalle y recálculo de totales. |
+| **[`aeropuerto/`](./aeropuerto)** | Operación Transaccional (`OLTP`) | `PostgreSQL` `PL/pgSQL` `Triggers` | Gestión de flota, vuelos, pasajeros y reservas; prevención de cruces de fechas en hangares, vuelos en mantenimiento y asientos duplicados. |
+| **[`colegio/`](./colegio)** | Operación Transaccional (`OLTP`) | `PostgreSQL` `PL/pgSQL` `Triggers` | Modelado académico con evaluaciones ponderadas por porcentaje, validación de coherencia curso-asignatura y cálculo de notas definitivas. |
+| **[`saberpro/`](./saberpro)** | Analítica Dimensional (`OLAP`) | `PostgreSQL` `SQL` `PL/pgSQL` | Esquema en estrella (`fact_saberpro` y dimensiones `dim_*`), tablas de trazabilidad de carga y cálculo de promedios ponderados. |
 
 ---
 
 ## Estándares de Ingeniería Implementados
 
-* **Integridad Transaccional:** Control explícito de transacciones (`BEGIN`, `COMMIT`, `ROLLBACK`) y manejo de excepciones para evitar corrupción de datos ante fallos parciales.
-* **Trazabilidad y Auditoría:** Registro automático de operaciones DML (`INSERT`, `UPDATE`, `DELETE`) con captura de usuario, marca de tiempo y valores previos/posteriores.
-* **Optimización Basada en Evidencia:** Diagnóstico de cuellos de botella mediante lectura de planes de ejecución, uso estratégico de índices compuestos/parciales y refactorización de subconsultas.
-* **Automatización Operativa:** Eliminación de tareas manuales recurrentes mediante scripts desatendidos con generación de *logs* de ejecución.
+- **Integridad de Datos y Reglas de Negocio:** Uso de `PRIMARY KEY`, `FOREIGN KEY`, `UNIQUE`, `CHECK` y funciones/triggers en `PL/pgSQL` para proteger reglas críticas directamente en el motor.
+- **Trazabilidad y Aislamiento de Anomalías:** Registro de rechazos y duplicados en tablas de auditoría sin abortar el procesamiento de registros válidos.
+- **Separación por Capas y Ramas:** Organización modular por dominio y separación de objetos SQL (`tablas/`, `funciones/`, `triggers/`, `vistas/`) con flujo de ramas (`main`, `feat/db-schema-creation`, y etapas posteriores de pruebas, consultas y optimización).
 
 ---
 
 ## Arquitectura General del Entorno
 
 ```text
-Enterprise-DB-Operations/
-├── data-governance-etl/             # Pipelines de validación, limpieza y conciliación de datos
-├── core-db-architecture-tuning/     # Esquemas relacionales, procedimientos almacenados y benchmarks
-└── disaster-recovery-monitoring/    # Scripts de respaldo automatizado, monitoreo y planes DRP
-```
-
----
-
-## Contacto Profesional
-
-* **Perfil:** Yesenia Castro — Ingeniera de Sistemas 
-* **correo:** yesecastro08@gmail.com
+├── aeropuerto/                  # Gestión operativa aeroportuaria (OLTP)
+├── colegio/                     # Sistema académico y notas ponderadas (OLTP)
+├── retail_core/                 # Inventario, ventas y control de stock (OLTP)
+├── saberpro/                    # Esquema en estrella y métricas analíticas (OLAP)
+├── gobernanza_facturacion/      # Pipeline ETL, conciliación y cuarentena de datos
+└── README.md
