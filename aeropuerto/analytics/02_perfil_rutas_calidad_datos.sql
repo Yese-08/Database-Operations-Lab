@@ -51,7 +51,7 @@ resumen_ruta AS (
 mantenimiento_flota AS (
   SELECT
     ih.avion_id,
-    MAX(ih.fecha_inspeccion) AS ultima_inspeccion,
+    MAX(ih.fecha_entrada) AS ultima_inspeccion,
     COUNT(ih.id) AS num_inspecciones,
     STRING_AGG(DISTINCT h.nombre || ' (' || h.codigo_hangar || ')', '; ' ORDER BY h.nombre || ' (' || h.codigo_hangar || ')') AS detalle_hangares
   FROM inspecciones_hangar ih
