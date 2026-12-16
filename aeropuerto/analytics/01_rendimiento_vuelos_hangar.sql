@@ -1,13 +1,14 @@
 WITH metricas_vuelo AS (
   SELECT
     v.id AS vuelo_id,
-    v.numero_vuelo,
+    v.numero_vuelo ,
     v.origen,
     v.destino,
     v.fecha_salida,
     v.hora_vuelo,
     al.nombre AS aerolinea,
     av.codigo_avion,
+	av.id AS avion_id,
     COALESCE(p.nombre, 'Sin piloto asignado') AS piloto,
     COUNT(rv.id) AS total_reservas,
     COUNT(rv.id) FILTER (WHERE rv.estado_reserva = 'CANCELADA') AS reservas_canceladas,
@@ -20,7 +21,7 @@ WITH metricas_vuelo AS (
       SUM(rv.tarifa) FILTER (WHERE rv.estado_reserva = 'CANCELADA'),
       0.00
     ) AS ingreso_perdido_cancelacion,
-    COUNT(p.medio_pago) AS pasajeros_con_medio_pago
+    COUNT(pas.medio_pago) AS pasajeros_con_medio_pago
   FROM vuelos v
   JOIN aerolineas al
     ON al.id = v.aerolinea_id
@@ -41,13 +42,14 @@ WITH metricas_vuelo AS (
     v.hora_vuelo,
     al.nombre,
     av.codigo_avion,
+	av.id,
     p.nombre
 ),
 estado_hangar_avion AS (
   SELECT
     ih.avion_id,
     COUNT(ih.id) AS total_inspecciones,
-    MAX(ih.fecha_inspeccion) AS ultima_inspeccion,
+    MAX(ih.fecha_salida) AS ultima_inspeccion,
     STRING_AGG(DISTINCT h.codigo_hangar, ', ' ORDER BY h.codigo_hangar) AS hangares_asociados
   FROM inspecciones_hangar ih
   LEFT JOIN hangares h
